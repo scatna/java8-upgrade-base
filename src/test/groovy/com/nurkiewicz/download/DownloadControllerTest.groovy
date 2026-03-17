@@ -1,9 +1,8 @@
 package com.nurkiewicz.download
 
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.ContextConfiguration
-import org.springframework.test.context.web.WebAppConfiguration
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
@@ -19,14 +18,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 
-@WebAppConfiguration
-@ContextConfiguration(classes = [MainApplication])
+@SpringBootTest(classes = [MainApplication], webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @ActiveProfiles("test")
 class DownloadControllerSpec extends Specification {
 
 	private MockMvc mockMvc
 
-	private static final String TEXT_FILE = '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt';
+	private static String getTextFilePath() {
+		return '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt'
+	}
 
 	@Autowired
 	public void setWebApplicationContext(WebApplicationContext wac) {
@@ -37,7 +37,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFilePath()))
 					.andExpect(status().isOk())
 					.andExpect(content().string("foobar"))
 	}
@@ -55,7 +55,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFilePath()))
 					.andExpect(
 						status().isOk())
 		}
@@ -64,7 +64,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFilePath())
 								.header(IF_NONE_MATCH, '"WHATEVER"'))
 					.andExpect(
 						status().isOk())
@@ -76,7 +76,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFilePath())
 								.header(IF_NONE_MATCH, etag))
 					.andExpect(
 						status().isNotModified())
@@ -91,7 +91,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFilePath())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -104,7 +104,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFilePath())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -117,7 +117,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFilePath())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isOk())
@@ -127,7 +127,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						head(TEXT_FILE))
+						head(getTextFilePath()))
 					.andExpect(
 							status().isOk())
 					.andExpect(
@@ -138,7 +138,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 				.perform(
-					head(TEXT_FILE)
+					head(getTextFilePath())
 							.header(IF_NONE_MATCH, FileExamples.TXT_FILE.getEtag()))
 				.andExpect(
 					status().isNotModified())
@@ -150,7 +150,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFilePath()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
@@ -161,7 +161,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFilePath()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
